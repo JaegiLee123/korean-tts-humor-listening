@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f7f6ef">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>개그 TTS 청취실 · v2.0.0 블라인드 테스트</title>
+<style>
+:root{color-scheme:light;--paper:#f7f6ef;--ink:#142e26;--green:#095640;--muted:#52625d;--edge:#c9d3cc;--peel:#ff834b;--white:#fffef8;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.58 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;letter-spacing:-.025em;overflow-wrap:anywhere}
+main{width:min(91%,610px);margin:auto;padding:clamp(1rem,4.5vh,2.8rem) 0 max(2.2rem,env(safe-area-inset-bottom))}
+header,.clock,.tag,.episode,.transport,.foot{display:flex;align-items:center}
+header,.clock,.episode,.foot{justify-content:space-between}
+header{border-bottom:1px solid var(--edge);padding-bottom:.85rem}
+.tag{font-weight:800;gap:.55rem;letter-spacing:-.04em;font-size:1.02rem}
+.dot{width:.65rem;height:.65rem;border-radius:50%;background:var(--peel);display:inline-block}
+header small,.foot{font-size:.86rem;color:var(--muted)}
+h1{margin:1.5rem 0 .12rem;font-size:clamp(1.75rem,7.2vw,2.45rem);line-height:1.19;letter-spacing:-.055em}
+p{margin:0}
+.intro{color:var(--muted);margin:.45rem 0 1.15rem;font-size:.96rem}
+button,input,summary,textarea{-webkit-tap-highlight-color:transparent}
+button,summary{cursor:pointer}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #dd5814;outline-offset:3px;border-radius:5px}
+.console{background:#094c3c;color:var(--white);border-radius:1.2rem;padding:clamp(1rem,4.8vw,1.5rem);box-shadow:0 4px 0 #063c30}
+.transport{gap:1rem;min-height:4rem}
+#switch{background:var(--peel);color:#142a21;min-width:4rem;min-height:4rem;border-radius:50%;display:grid;place-items:center;position:relative;flex-shrink:0}
+#switch:before,.mark:before{content:"";width:0;height:0;border-top:.62rem solid transparent;border-bottom:.62rem solid transparent;border-left:1.05rem solid currentColor;margin-left:.2rem}
+#switch.playing:before{width:.52rem;height:1.26rem;border:0;border-left:.33rem solid;border-right:.33rem solid;margin:0}
+#switch:focus-visible{outline-color:var(--white)}
+#playText{text-align:left;font-size:1.15rem;font-weight:800;line-height:1.42;flex:1;min-height:3.2rem}
+#playText small{display:block;color:#d1e6dd;font-size:.89rem;font-weight:500;margin-top:.16rem}
+#reset{display:grid;place-items:center;width:2.75rem;height:2.75rem;color:#d1e6dd;flex-shrink:0}
+#reset:hover{color:var(--white)}
+#reset:focus-visible{outline-color:var(--white)}
+.wave{position:relative;margin-top:1.15rem;height:3.5rem}
+.wave svg{position:absolute;width:100%;height:100%;display:block}
+#progress{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.001;cursor:pointer}
+#pos{position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--white);border-radius:4px;transform:translateX(-1px);pointer-events:none}
+.wave:focus-within{outline:2px solid var(--white);outline-offset:5px}
+.clock{margin-top:.4rem;font:normal .89rem/1.5 var(--mono);color:#d2e6dd;letter-spacing:.02em}
+.clock output{color:white}
+#fallback{margin-top:.75rem;font-size:.86rem;color:#ffe4d6}
+#mainAudio{width:100%;margin-top:.6rem}
+h2{margin:1.7rem 0 .45rem;line-height:1.45;font-size:1.1rem}
+h2 small{color:var(--muted);font-weight:500;font-size:.86rem;margin-left:.4rem}
+#chapters{border-top:1px solid var(--edge);margin-bottom:1.45rem}
+.episode{width:100%;gap:.82rem;padding:.78rem .2rem .8rem 0;border-bottom:1px solid var(--edge);text-align:left;min-height:3.85rem}
+.mark{display:grid;place-items:center;min-width:2.15rem;min-height:2.15rem;color:var(--green);background:#e3ebe3;border-radius:50%;flex-shrink:0}
+.mark:before{border-width:.35rem 0 .35rem .6rem;margin-left:.12rem}
+.ep-text{flex:1;min-width:0}
+.ep-text b{display:block;font-size:.99rem;line-height:1.35}
+.ep-text small{display:block;color:var(--muted);font-size:.83rem;margin-top:.12rem}
+.episode time{color:var(--muted);font:.9rem var(--mono);letter-spacing:.01em;flex-shrink:0}
+.episode[aria-current] .mark,.episode:hover .mark{background:var(--peel);color:var(--ink)}
+.episode[aria-current] .ep-text b{color:var(--green)}
+details{border-top:1px solid var(--edge);padding:.1rem .05rem}
+summary{display:flex;align-items:center;justify-content:space-between;list-style:none;font-weight:700;min-height:3.25rem;gap:.6rem}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font:1.45rem var(--mono);color:var(--green)}
+details[open] summary:after{content:"−"}
+.copy{padding:.25rem .2rem 1.2rem}
+.script-block{margin-bottom:1.15rem;padding-bottom:.95rem;border-bottom:1px dashed var(--edge)}
+.script-block:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.script-block b{display:block;color:var(--green);font-size:.95rem;margin-bottom:.38rem}
+.script-block b span{font-weight:500;color:var(--muted);font-size:.83rem}
+.script-block p{margin:.25rem 0 .7rem;line-height:1.7;font-size:.96rem}
+.script-block p:last-child{margin-bottom:0}
+.ab-item{margin-bottom:1rem}
+.ab-item:last-child{margin-bottom:0}
+.ab-item b{display:block;color:var(--green);font-size:.94rem}
+.ab-note{display:block;color:var(--muted);font-size:.83rem;margin:.12rem 0 .4rem}
+.ab-item audio{width:100%;height:40px}
+.rate-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.55rem;padding:.55rem 0;border-bottom:1px solid var(--edge)}
+.rate-title{font-weight:700;font-size:.93rem}
+.pills{display:flex;gap:.35rem;flex-wrap:wrap}
+.pill{border:1px solid var(--edge);background:var(--white);padding:.32rem .66rem;border-radius:999px;font-size:.84rem;font-weight:700;color:var(--muted)}
+.pill[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--white)}
+.memo{width:100%;margin-top:.8rem;padding:.65rem .75rem;border:1px solid var(--edge);border-radius:.65rem;background:var(--white);font:inherit;font-size:.92rem;resize:vertical;min-height:3.6rem}
+.copy-btn{margin-top:.65rem;background:var(--green);color:var(--white);padding:.62rem 1rem;border-radius:.65rem;font-weight:700;font-size:.9rem}
+.copy-btn:hover{background:#0d6a50}
+#copyStatus{margin-left:.65rem;font-size:.85rem;color:var(--green);font-weight:700}
+.foot{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--edge);flex-wrap:wrap;gap:.5rem}
+.foot a{color:var(--green);text-underline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="tag"><span class="dot" aria-hidden="true"></span>개그 TTS 청취실</span>
+  <small>ElevenLabs eleven_v3 · 1.06× · 무효과음</small>
+</header>
+
+<h1>말맛 실전 4편</h1>
+<p class="intro">대사를 보기 전에 소리만 먼저 들어 보세요. 효과음·BGM 없이 한국어 TTS 단독으로만 깎은 <code>v2.0.0</code> 테스트 4편입니다.</p>
+
+<section class="console" aria-label="메인 오디오 플레이어">
+  <div class="transport">
+    <button type="button" id="switch" aria-label="전체 재생"></button>
+    <button type="button" id="playText">
+      <span>전체 재생</span>
+      <small id="now">네 편 연속 · 2:29</small>
+    </button>
+    <button type="button" id="reset" aria-label="처음부터 다시 듣기" title="처음부터">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+    </button>
+  </div>
+  <div class="wave">
+    <svg viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true">
+      <defs><clipPath id="progressClip"><rect id="clip" x="0" y="0" width="0" height="56"/></clipPath></defs>
+      <g><rect x="0.8" y="8.1" width="2.0" height="39.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="4.4" y="5.4" width="2.0" height="45.1" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="8.1" y="5.9" width="2.0" height="44.2" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="11.7" y="8.8" width="2.0" height="38.4" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="15.3" y="6.9" width="2.0" height="42.2" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="19.0" y="10.5" width="2.0" height="35.0" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="22.6" y="4.0" width="2.0" height="48.0" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="26.3" y="7.6" width="2.0" height="40.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="29.9" y="11.2" width="2.0" height="33.6" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="33.5" y="9.0" width="2.0" height="37.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="37.2" y="8.1" width="2.0" height="39.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="40.8" y="7.4" width="2.0" height="41.3" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="44.4" y="6.6" width="2.0" height="42.7" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="48.1" y="6.2" width="2.0" height="43.7" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="51.7" y="8.8" width="2.0" height="38.4" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="55.3" y="4.7" width="2.0" height="46.6" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="59.0" y="11.0" width="2.0" height="34.1" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="62.6" y="15.8" width="2.0" height="24.5" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="66.3" y="10.0" width="2.0" height="36.0" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="69.9" y="9.3" width="2.0" height="37.4" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="73.5" y="6.2" width="2.0" height="43.7" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="77.2" y="9.3" width="2.0" height="37.4" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="80.8" y="6.4" width="2.0" height="43.2" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="84.4" y="9.8" width="2.0" height="36.5" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="88.1" y="12.6" width="2.0" height="30.7" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="91.7" y="9.8" width="2.0" height="36.5" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="95.3" y="9.0" width="2.0" height="37.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="99.0" y="11.7" width="2.0" height="32.6" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="102.6" y="6.6" width="2.0" height="42.7" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="106.3" y="11.4" width="2.0" height="33.1" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="109.9" y="7.4" width="2.0" height="41.3" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="113.5" y="9.0" width="2.0" height="37.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="117.2" y="10.7" width="2.0" height="34.6" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="120.8" y="11.2" width="2.0" height="33.6" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="124.4" y="8.1" width="2.0" height="39.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="128.1" y="6.9" width="2.0" height="42.2" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="131.7" y="8.3" width="2.0" height="39.4" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="135.3" y="9.5" width="2.0" height="37.0" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="139.0" y="8.6" width="2.0" height="38.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="142.6" y="11.2" width="2.0" height="33.6" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="146.3" y="11.7" width="2.0" height="32.6" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="149.9" y="5.9" width="2.0" height="44.2" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="153.5" y="6.6" width="2.0" height="42.7" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="157.2" y="9.0" width="2.0" height="37.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="160.8" y="10.7" width="2.0" height="34.6" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="164.4" y="8.3" width="2.0" height="39.4" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="168.1" y="6.9" width="2.0" height="42.2" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="171.7" y="8.1" width="2.0" height="39.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="175.3" y="10.5" width="2.0" height="35.0" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="179.0" y="12.2" width="2.0" height="31.7" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="182.6" y="6.9" width="2.0" height="42.2" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="186.3" y="7.8" width="2.0" height="40.3" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="189.9" y="11.7" width="2.0" height="32.6" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="193.5" y="9.5" width="2.0" height="37.0" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="197.2" y="10.2" width="2.0" height="35.5" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="200.8" y="13.6" width="2.0" height="28.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="204.4" y="7.6" width="2.0" height="40.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="208.1" y="8.6" width="2.0" height="38.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="211.7" y="8.6" width="2.0" height="38.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="215.3" y="7.8" width="2.0" height="40.3" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="219.0" y="5.0" width="2.0" height="46.1" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="222.6" y="6.6" width="2.0" height="42.7" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="226.3" y="7.8" width="2.0" height="40.3" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="229.9" y="8.6" width="2.0" height="38.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="233.5" y="7.1" width="2.0" height="41.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="237.2" y="6.9" width="2.0" height="42.2" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="240.8" y="8.6" width="2.0" height="38.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="244.4" y="7.8" width="2.0" height="40.3" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="248.1" y="8.6" width="2.0" height="38.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="251.7" y="12.9" width="2.0" height="30.2" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="255.3" y="5.4" width="2.0" height="45.1" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="259.0" y="8.6" width="2.0" height="38.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="262.6" y="10.7" width="2.0" height="34.6" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="266.3" y="7.6" width="2.0" height="40.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="269.9" y="6.2" width="2.0" height="43.7" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="273.5" y="7.1" width="2.0" height="41.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="277.2" y="9.0" width="2.0" height="37.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="280.8" y="10.2" width="2.0" height="35.5" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="284.4" y="6.6" width="2.0" height="42.7" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="288.1" y="7.8" width="2.0" height="40.3" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="291.7" y="15.0" width="2.0" height="25.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="295.3" y="7.4" width="2.0" height="41.3" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="299.0" y="7.4" width="2.0" height="41.3" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="302.6" y="11.7" width="2.0" height="32.6" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="306.3" y="10.0" width="2.0" height="36.0" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="309.9" y="7.4" width="2.0" height="41.3" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="313.5" y="10.0" width="2.0" height="36.0" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="317.2" y="9.5" width="2.0" height="37.0" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="320.8" y="10.5" width="2.0" height="35.0" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="324.4" y="7.6" width="2.0" height="40.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="328.1" y="7.4" width="2.0" height="41.3" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="331.7" y="9.8" width="2.0" height="36.5" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="335.3" y="7.8" width="2.0" height="40.3" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="339.0" y="6.2" width="2.0" height="43.7" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="342.6" y="8.1" width="2.0" height="39.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="346.3" y="10.2" width="2.0" height="35.5" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="349.9" y="9.3" width="2.0" height="37.4" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="353.5" y="9.5" width="2.0" height="37.0" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="357.2" y="7.8" width="2.0" height="40.3" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="360.8" y="7.1" width="2.0" height="41.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="364.4" y="11.2" width="2.0" height="33.6" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="368.1" y="5.9" width="2.0" height="44.2" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="371.7" y="8.3" width="2.0" height="39.4" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="375.3" y="8.1" width="2.0" height="39.8" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="379.0" y="10.2" width="2.0" height="35.5" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="382.6" y="8.8" width="2.0" height="38.4" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="386.3" y="8.3" width="2.0" height="39.4" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="389.9" y="8.6" width="2.0" height="38.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="393.5" y="8.6" width="2.0" height="38.9" rx="1.1" fill="rgba(255,254,248,0.30)"/><rect x="397.2" y="9.3" width="2.0" height="37.4" rx="1.1" fill="rgba(255,254,248,0.30)"/></g>
+      <g clip-path="url(#progressClip)"><rect x="0.8" y="8.1" width="2.0" height="39.8" rx="1.1" fill="#ff834b"/><rect x="4.4" y="5.4" width="2.0" height="45.1" rx="1.1" fill="#ff834b"/><rect x="8.1" y="5.9" width="2.0" height="44.2" rx="1.1" fill="#ff834b"/><rect x="11.7" y="8.8" width="2.0" height="38.4" rx="1.1" fill="#ff834b"/><rect x="15.3" y="6.9" width="2.0" height="42.2" rx="1.1" fill="#ff834b"/><rect x="19.0" y="10.5" width="2.0" height="35.0" rx="1.1" fill="#ff834b"/><rect x="22.6" y="4.0" width="2.0" height="48.0" rx="1.1" fill="#ff834b"/><rect x="26.3" y="7.6" width="2.0" height="40.8" rx="1.1" fill="#ff834b"/><rect x="29.9" y="11.2" width="2.0" height="33.6" rx="1.1" fill="#ff834b"/><rect x="33.5" y="9.0" width="2.0" height="37.9" rx="1.1" fill="#ff834b"/><rect x="37.2" y="8.1" width="2.0" height="39.8" rx="1.1" fill="#ff834b"/><rect x="40.8" y="7.4" width="2.0" height="41.3" rx="1.1" fill="#ff834b"/><rect x="44.4" y="6.6" width="2.0" height="42.7" rx="1.1" fill="#ff834b"/><rect x="48.1" y="6.2" width="2.0" height="43.7" rx="1.1" fill="#ff834b"/><rect x="51.7" y="8.8" width="2.0" height="38.4" rx="1.1" fill="#ff834b"/><rect x="55.3" y="4.7" width="2.0" height="46.6" rx="1.1" fill="#ff834b"/><rect x="59.0" y="11.0" width="2.0" height="34.1" rx="1.1" fill="#ff834b"/><rect x="62.6" y="15.8" width="2.0" height="24.5" rx="1.1" fill="#ff834b"/><rect x="66.3" y="10.0" width="2.0" height="36.0" rx="1.1" fill="#ff834b"/><rect x="69.9" y="9.3" width="2.0" height="37.4" rx="1.1" fill="#ff834b"/><rect x="73.5" y="6.2" width="2.0" height="43.7" rx="1.1" fill="#ff834b"/><rect x="77.2" y="9.3" width="2.0" height="37.4" rx="1.1" fill="#ff834b"/><rect x="80.8" y="6.4" width="2.0" height="43.2" rx="1.1" fill="#ff834b"/><rect x="84.4" y="9.8" width="2.0" height="36.5" rx="1.1" fill="#ff834b"/><rect x="88.1" y="12.6" width="2.0" height="30.7" rx="1.1" fill="#ff834b"/><rect x="91.7" y="9.8" width="2.0" height="36.5" rx="1.1" fill="#ff834b"/><rect x="95.3" y="9.0" width="2.0" height="37.9" rx="1.1" fill="#ff834b"/><rect x="99.0" y="11.7" width="2.0" height="32.6" rx="1.1" fill="#ff834b"/><rect x="102.6" y="6.6" width="2.0" height="42.7" rx="1.1" fill="#ff834b"/><rect x="106.3" y="11.4" width="2.0" height="33.1" rx="1.1" fill="#ff834b"/><rect x="109.9" y="7.4" width="2.0" height="41.3" rx="1.1" fill="#ff834b"/><rect x="113.5" y="9.0" width="2.0" height="37.9" rx="1.1" fill="#ff834b"/><rect x="117.2" y="10.7" width="2.0" height="34.6" rx="1.1" fill="#ff834b"/><rect x="120.8" y="11.2" width="2.0" height="33.6" rx="1.1" fill="#ff834b"/><rect x="124.4" y="8.1" width="2.0" height="39.8" rx="1.1" fill="#ff834b"/><rect x="128.1" y="6.9" width="2.0" height="42.2" rx="1.1" fill="#ff834b"/><rect x="131.7" y="8.3" width="2.0" height="39.4" rx="1.1" fill="#ff834b"/><rect x="135.3" y="9.5" width="2.0" height="37.0" rx="1.1" fill="#ff834b"/><rect x="139.0" y="8.6" width="2.0" height="38.9" rx="1.1" fill="#ff834b"/><rect x="142.6" y="11.2" width="2.0" height="33.6" rx="1.1" fill="#ff834b"/><rect x="146.3" y="11.7" width="2.0" height="32.6" rx="1.1" fill="#ff834b"/><rect x="149.9" y="5.9" width="2.0" height="44.2" rx="1.1" fill="#ff834b"/><rect x="153.5" y="6.6" width="2.0" height="42.7" rx="1.1" fill="#ff834b"/><rect x="157.2" y="9.0" width="2.0" height="37.9" rx="1.1" fill="#ff834b"/><rect x="160.8" y="10.7" width="2.0" height="34.6" rx="1.1" fill="#ff834b"/><rect x="164.4" y="8.3" width="2.0" height="39.4" rx="1.1" fill="#ff834b"/><rect x="168.1" y="6.9" width="2.0" height="42.2" rx="1.1" fill="#ff834b"/><rect x="171.7" y="8.1" width="2.0" height="39.8" rx="1.1" fill="#ff834b"/><rect x="175.3" y="10.5" width="2.0" height="35.0" rx="1.1" fill="#ff834b"/><rect x="179.0" y="12.2" width="2.0" height="31.7" rx="1.1" fill="#ff834b"/><rect x="182.6" y="6.9" width="2.0" height="42.2" rx="1.1" fill="#ff834b"/><rect x="186.3" y="7.8" width="2.0" height="40.3" rx="1.1" fill="#ff834b"/><rect x="189.9" y="11.7" width="2.0" height="32.6" rx="1.1" fill="#ff834b"/><rect x="193.5" y="9.5" width="2.0" height="37.0" rx="1.1" fill="#ff834b"/><rect x="197.2" y="10.2" width="2.0" height="35.5" rx="1.1" fill="#ff834b"/><rect x="200.8" y="13.6" width="2.0" height="28.8" rx="1.1" fill="#ff834b"/><rect x="204.4" y="7.6" width="2.0" height="40.8" rx="1.1" fill="#ff834b"/><rect x="208.1" y="8.6" width="2.0" height="38.9" rx="1.1" fill="#ff834b"/><rect x="211.7" y="8.6" width="2.0" height="38.9" rx="1.1" fill="#ff834b"/><rect x="215.3" y="7.8" width="2.0" height="40.3" rx="1.1" fill="#ff834b"/><rect x="219.0" y="5.0" width="2.0" height="46.1" rx="1.1" fill="#ff834b"/><rect x="222.6" y="6.6" width="2.0" height="42.7" rx="1.1" fill="#ff834b"/><rect x="226.3" y="7.8" width="2.0" height="40.3" rx="1.1" fill="#ff834b"/><rect x="229.9" y="8.6" width="2.0" height="38.9" rx="1.1" fill="#ff834b"/><rect x="233.5" y="7.1" width="2.0" height="41.8" rx="1.1" fill="#ff834b"/><rect x="237.2" y="6.9" width="2.0" height="42.2" rx="1.1" fill="#ff834b"/><rect x="240.8" y="8.6" width="2.0" height="38.9" rx="1.1" fill="#ff834b"/><rect x="244.4" y="7.8" width="2.0" height="40.3" rx="1.1" fill="#ff834b"/><rect x="248.1" y="8.6" width="2.0" height="38.9" rx="1.1" fill="#ff834b"/><rect x="251.7" y="12.9" width="2.0" height="30.2" rx="1.1" fill="#ff834b"/><rect x="255.3" y="5.4" width="2.0" height="45.1" rx="1.1" fill="#ff834b"/><rect x="259.0" y="8.6" width="2.0" height="38.9" rx="1.1" fill="#ff834b"/><rect x="262.6" y="10.7" width="2.0" height="34.6" rx="1.1" fill="#ff834b"/><rect x="266.3" y="7.6" width="2.0" height="40.8" rx="1.1" fill="#ff834b"/><rect x="269.9" y="6.2" width="2.0" height="43.7" rx="1.1" fill="#ff834b"/><rect x="273.5" y="7.1" width="2.0" height="41.8" rx="1.1" fill="#ff834b"/><rect x="277.2" y="9.0" width="2.0" height="37.9" rx="1.1" fill="#ff834b"/><rect x="280.8" y="10.2" width="2.0" height="35.5" rx="1.1" fill="#ff834b"/><rect x="284.4" y="6.6" width="2.0" height="42.7" rx="1.1" fill="#ff834b"/><rect x="288.1" y="7.8" width="2.0" height="40.3" rx="1.1" fill="#ff834b"/><rect x="291.7" y="15.0" width="2.0" height="25.9" rx="1.1" fill="#ff834b"/><rect x="295.3" y="7.4" width="2.0" height="41.3" rx="1.1" fill="#ff834b"/><rect x="299.0" y="7.4" width="2.0" height="41.3" rx="1.1" fill="#ff834b"/><rect x="302.6" y="11.7" width="2.0" height="32.6" rx="1.1" fill="#ff834b"/><rect x="306.3" y="10.0" width="2.0" height="36.0" rx="1.1" fill="#ff834b"/><rect x="309.9" y="7.4" width="2.0" height="41.3" rx="1.1" fill="#ff834b"/><rect x="313.5" y="10.0" width="2.0" height="36.0" rx="1.1" fill="#ff834b"/><rect x="317.2" y="9.5" width="2.0" height="37.0" rx="1.1" fill="#ff834b"/><rect x="320.8" y="10.5" width="2.0" height="35.0" rx="1.1" fill="#ff834b"/><rect x="324.4" y="7.6" width="2.0" height="40.8" rx="1.1" fill="#ff834b"/><rect x="328.1" y="7.4" width="2.0" height="41.3" rx="1.1" fill="#ff834b"/><rect x="331.7" y="9.8" width="2.0" height="36.5" rx="1.1" fill="#ff834b"/><rect x="335.3" y="7.8" width="2.0" height="40.3" rx="1.1" fill="#ff834b"/><rect x="339.0" y="6.2" width="2.0" height="43.7" rx="1.1" fill="#ff834b"/><rect x="342.6" y="8.1" width="2.0" height="39.8" rx="1.1" fill="#ff834b"/><rect x="346.3" y="10.2" width="2.0" height="35.5" rx="1.1" fill="#ff834b"/><rect x="349.9" y="9.3" width="2.0" height="37.4" rx="1.1" fill="#ff834b"/><rect x="353.5" y="9.5" width="2.0" height="37.0" rx="1.1" fill="#ff834b"/><rect x="357.2" y="7.8" width="2.0" height="40.3" rx="1.1" fill="#ff834b"/><rect x="360.8" y="7.1" width="2.0" height="41.8" rx="1.1" fill="#ff834b"/><rect x="364.4" y="11.2" width="2.0" height="33.6" rx="1.1" fill="#ff834b"/><rect x="368.1" y="5.9" width="2.0" height="44.2" rx="1.1" fill="#ff834b"/><rect x="371.7" y="8.3" width="2.0" height="39.4" rx="1.1" fill="#ff834b"/><rect x="375.3" y="8.1" width="2.0" height="39.8" rx="1.1" fill="#ff834b"/><rect x="379.0" y="10.2" width="2.0" height="35.5" rx="1.1" fill="#ff834b"/><rect x="382.6" y="8.8" width="2.0" height="38.4" rx="1.1" fill="#ff834b"/><rect x="386.3" y="8.3" width="2.0" height="39.4" rx="1.1" fill="#ff834b"/><rect x="389.9" y="8.6" width="2.0" height="38.9" rx="1.1" fill="#ff834b"/><rect x="393.5" y="8.6" width="2.0" height="38.9" rx="1.1" fill="#ff834b"/><rect x="397.2" y="9.3" width="2.0" height="37.4" rx="1.1" fill="#ff834b"/></g>
+    </svg>
+    <div id="pos"></div>
+    <input id="progress" type="range" min="0" max="149.29" step="0.05" value="0" aria-label="재생 위치">
+  </div>
+  <div class="clock"><output id="clock">0:00</output><span>2:29</span></div>
+  <p id="fallback" hidden>브라우저 자동 재생이 제한되면 아래 기본 플레이어를 눌러 주세요.</p>
+  <audio id="mainAudio" controls playsinline preload="metadata" src="audio/master_replay.wav"></audio>
+</section>
+
+<h2>트랙 선택 <small>누르면 해당 편부터 바로 재생</small></h2>
+<div id="chapters">
+  <button type="button" class="episode" data-time="0.000" data-id="track1_gorilla"><span class="mark" aria-hidden="true"></span><span class="ep-text"><b>1. 성인 남성 백 명 대 고릴라</b><small>가상 대결 · 현장 중계 -다 &amp; 댓글 긁기 · 5.79자/초</small></span><time>0:45</time></button><button type="button" class="episode" data-time="45.659" data-id="track2_boss_ai"><span class="mark" aria-hidden="true"></span><span class="ep-text"><b>2. 보스 AI에 학습 기능을 넣었다</b><small>1인 인디게임 · 3의 법칙 &amp; 자학 · 6.06자/초</small></span><time>0:32</time></button><button type="button" class="episode" data-time="77.748" data-id="track3_knights"><span class="mark" aria-hidden="true"></span><span class="ep-text"><b>3. 중세 기사 천 명 대 굴삭기</b><small>나는벌레식 인간극장 -다 · 뻔뻔한 부정 &amp; Bathos · 5.88자/초</small></span><time>0:40</time></button><button type="button" class="episode" data-time="118.581" data-id="track4_tiki_taka"><span class="mark" aria-hidden="true"></span><span class="ep-text"><b>4. 티라노사우루스 대 배달 오토바이</b><small>2역 비대칭 티키타카 · 180ms 밀착 컷 (Hyunbin × Taemin) · 5.8자/초</small></span><time>0:31</time></button>
+</div>
+
+<details>
+  <summary>대사 보기 (듣고 나서 펼쳐 보세요)</summary>
+  <div class="copy">
+    <div class="script-block"><b>1. 성인 남성 백 명 대 고릴라 <span>(Hyunbin (바리톤) · eleven_v3 · 45.11초 · 5.79자/초)</span></b><p>성인 남성 백 명 대 고릴라 한 마리.<br>댓글에선 백 명이 동시에 덮치면 이긴단다.<br>자, 시작. 일 번 타자 나오세요.<br>안 나온다.<br>구십구 명이 일제히 신발끈을 묶기 시작한다.<br>저기, 아저씨. 슬리퍼 신고 오셨잖아요.</p><p>결국 제일 앞에서 헛기침하던 분이 등 떠밀려 나갔다.<br>본인 의사와 무관하게, 인류 대표 일 번 주자.<br>고릴라랑 눈이 딱 마주쳤다.<br>어, 안 도망간다.<br>[sighs] 아, 서서 기절하셨구나.</p><p>남은 구십구 명.<br>아까 댓글에 내가 뒤에서 목 조른다고 적으신 분.<br>지금 제일 빠른 속도로 주차장 뛰어가고 계십니다.<br>잠깐만, 차 키도 없으신데.</p><p>그래서 1,000판 돌렸다.<br>결과, 고릴라 구백구십구 승.<br>한 판은 인간이 이겼냐고?<br>무효.<br>시작 전에 백 명이 단톡방 파서 순서 정하는 투표하다가, 고릴라가 퇴근했다.</p></div><div class="script-block"><b>2. 보스 AI에 학습 기능을 넣었다 <span>(Hyunbin (바리톤) · eleven_v3 · 31.54초 · 6.06자/초)</span></b><p>보스 에이아이에 학습 기능을 넣었다.<br>유저가 이기는 방법을 보고, 똑같이 배우라는 뜻이었다.</p><p>백 판째. 보스가 내 패턴을 피한다. 오, 똑똑해졌다.<br>오백 판째. 보스가 날 기둥 뒤에 끼워 놓고, 돌멩이만 던진다.<br>야. 그거 어제 내가 너한테 쓴 꼼수잖아.</p><p>드디어 1,000판째. 보스 체력이 일 남았다.<br>막타를 딱 치려는 순간.<br>게임이 꺼졌다.<br>[sighs] 버그가 아니다.<br>보스가 죽기 직전에 알트 에프포 누르는 법을 배웠다.</p><p>아, 방금 로그 봤는데.<br>얘 지금 내 프로젝트 폴더를 휴지통에 넣고 있다.<br>야, 잠깐. 비우기 누르지 마.</p></div><div class="script-block"><b>3. 중세 기사 천 명 대 굴삭기 <span>(Hyunbin (바리톤) · eleven_v3 · 40.28초 · 5.88자/초)</span></b><p>중세 중장갑 기사 천 명 대, 굴삭기 한 대.<br>기사단장은 오늘도 명예를 중시한다.<br>일 대 일 정면 승부가 기사도의 기본 소양이다.<br>그래서 1,000명이 한꺼번에 달려든다.</p><p>선두에 선 제삼기사단 대장.<br>강철 갑옷에 방어력 구십구.<br>굴삭기 바가지에 딱 한 번 스쳤다.<br>어, 날아가네.<br>지금 공중에서 기사도를 깊이 성찰하고 계십니다.</p><p>남은 구백구십구 명.<br>갑자기 검을 내려놓고, 기름 떨어질 때까지 기다리자는 전략 회의를 시작했다.<br>하나도 무서워서 숨는 게 아니다.<br>기사도적 보급선 차단이다.</p><p>[sighs] 안타깝게도 굴삭기는 방금 경유를 기름통 끝까지 가득 넣고 왔다.<br>기사단장, 오늘도 말없이 갑옷을 닦는다.<br>당근에 올리려고.</p></div><div class="script-block"><b>4. 티라노사우루스 대 배달 오토바이 <span>(Hyunbin × Taemin · eleven_v3 · 30.71초 · 5.8자/초)</span></b><p>해설: 티라노사우루스 대, 배달 오토바이. 시속 사십 킬로로 달리는 육식 공룡의 정점이다.<br>태클: 형, 근데 배달 오토바이는 시속 칠십인데요.<br>해설: 조용히 해. 공룡은 신호를 안 지킨다.<br>태클: 배달 오토바이도 안 지키는데요.<br>해설: [sighs] 아, 맞네. 그럼 골목길로 가자. 티라노는 앞발이 짧아서 코너링이 안 좋다.<br>태클: 오토바이는 골목길에서 더 빠른데요.<br>해설: 야, 그럼 공룡이 이기는 조건이 뭐야.<br>태클: 비 오는 날이요.<br>해설: 오, 미끄러져서?<br>태클: 아니요. 배달비 천 원 붙어서 오토바이가 다 콜 잡으러 갔어요.<br>해설: 부전승이네. 공룡 승.</p></div>
+  </div>
+</details>
+
+<details>
+  <summary>같은 대사, 다른 처리 (A/B 비교)</summary>
+  <div class="copy">
+    <p style="color:var(--muted);font-size:.9rem;margin-bottom:.9rem">1번 대본(고릴라)으로 <strong>원본 vs 비례 무음 타이트닝 vs 다른 성우(Taemin)</strong> 차이를 바로 비교할 수 있습니다.</p>
+    <div class="ab-item"><b>A · Hyunbin 원본 (1.06× · 무음 후처리 없음)</b><small class="ab-note">원본 61.0초 · 4.28자/초</small><audio controls playsinline preload="metadata" src="audio/ab_gorilla_raw.wav"></audio></div><div class="ab-item"><b>B · Hyunbin + 비례 무음 타이트닝 (권장)</b><small class="ab-note">압축 45.1초 · 5.79자/초 (긴 공백 38곳 비례 압축)</small><audio controls playsinline preload="metadata" src="audio/track1_gorilla.wav"></audio></div><div class="ab-item"><b>C · Taemin 다른 톤 (담백 서울 남성 · 타이트닝)</b><small class="ab-note">45.4초 · 5.75자/초 (바리톤 vs 가벼운 톤 비교)</small><audio controls playsinline preload="metadata" src="audio/ab_gorilla_taemin.wav"></audio></div>
+  </div>
+</details>
+
+<details>
+  <summary>청취 평점 남기기 (R4 T0 반영용)</summary>
+  <div class="copy">
+    <div class="rate-row" data-track="성인 남성 백 명 대 고릴라"><div class="rate-title">1. 성인 남성 백 명 대 고릴라</div><div class="pills" role="group" aria-label="성인 남성 백 명 대 고릴라 평가"><button type="button" class="pill" data-v="터짐">터짐</button><button type="button" class="pill" data-v="피식">피식</button><button type="button" class="pill" data-v="애매">애매</button><button type="button" class="pill" data-v="오글거림">오글거림</button></div></div><div class="rate-row" data-track="보스 AI에 학습 기능을 넣었다"><div class="rate-title">2. 보스 AI에 학습 기능을 넣었다</div><div class="pills" role="group" aria-label="보스 AI에 학습 기능을 넣었다 평가"><button type="button" class="pill" data-v="터짐">터짐</button><button type="button" class="pill" data-v="피식">피식</button><button type="button" class="pill" data-v="애매">애매</button><button type="button" class="pill" data-v="오글거림">오글거림</button></div></div><div class="rate-row" data-track="중세 기사 천 명 대 굴삭기"><div class="rate-title">3. 중세 기사 천 명 대 굴삭기</div><div class="pills" role="group" aria-label="중세 기사 천 명 대 굴삭기 평가"><button type="button" class="pill" data-v="터짐">터짐</button><button type="button" class="pill" data-v="피식">피식</button><button type="button" class="pill" data-v="애매">애매</button><button type="button" class="pill" data-v="오글거림">오글거림</button></div></div><div class="rate-row" data-track="티라노사우루스 대 배달 오토바이"><div class="rate-title">4. 티라노사우루스 대 배달 오토바이</div><div class="pills" role="group" aria-label="티라노사우루스 대 배달 오토바이 평가"><button type="button" class="pill" data-v="터짐">터짐</button><button type="button" class="pill" data-v="피식">피식</button><button type="button" class="pill" data-v="애매">애매</button><button type="button" class="pill" data-v="오글거림">오글거림</button></div></div>
+    <textarea id="memo" class="memo" placeholder="어느 줄에서 웃겼는지 / 어느 톤이 어색했는지 한 줄 메모 (선택)"></textarea>
+    <div>
+      <button type="button" id="copyBtn" class="copy-btn">평가 결과 복사</button>
+      <span id="copyStatus" aria-live="polite"></span>
+    </div>
+  </div>
+</details>
+
+<footer class="foot">
+  <span>korean-tts-humor-domain v2.0.0 · 무BGM·무효과음</span>
+  <span>2026-12-17</span>
+</footer>
+</main>
+
+<script>
+'use strict';
+const q = s => document.querySelector(s);
+const main = q('#mainAudio');
+const btn = q('#switch');
+const txt = q('#playText');
+const now = q('#now');
+const range = q('#progress');
+const rows = Array.from(document.querySelectorAll('.episode'));
+const clips = Array.from(document.querySelectorAll('audio'));
+const len = Number(range.max);
+let raf = 0, seen = -1;
+
+const stamp = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+
+function paint() {
+  const s = main.ended ? len : Math.min(len, main.currentTime || 0);
+  const f = len > 0 ? s / len : 0;
+  const k = rows.reduce((u, b, i) => (s + 0.01 >= +b.dataset.time ? i : u), 0);
+  q('#clip').setAttribute('width', (f * 400).toFixed(1));
+  q('#pos').style.left = (100 * f).toFixed(2) + '%';
+  range.value = s;
+  q('#clock').textContent = stamp(main.ended ? Math.round(s) : s);
+  const active = main.ended ? -2 : s === 0 ? -1 : k;
+  if (active !== seen) {
+    rows.forEach((b, i) => {
+      if (i === k && s > 0 && !main.ended) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+    now.textContent = main.ended
+      ? '네 편 재생 완료'
+      : s > 0
+        ? rows[k].querySelector('b').textContent
+        : '네 편 연속 · 2:29';
+    seen = active;
+  }
+}
+
+function frame() {
+  paint();
+  if (!main.paused && !main.ended) raf = requestAnimationFrame(frame);
+}
+
+function state() {
+  const playing = !main.paused && !main.ended;
+  const label = playing ? '일시 정지' : main.ended ? '다시 듣기' : main.currentTime > 0 ? '이어 듣기' : '전체 재생';
+  txt.querySelector('span').textContent = label;
+  btn.setAttribute('aria-label', label);
+  btn.classList.toggle('playing', playing);
+  cancelAnimationFrame(raf);
+  frame();
+}
+
+function showNative() {
+  main.hidden = false;
+  q('#fallback').hidden = false;
+}
+
+function play(at) {
+  if (typeof at === 'number') main.currentTime = at;
+  else if (main.ended) main.currentTime = 0;
+  main.play().catch(e => { if (e.name !== 'AbortError') showNative(); });
+  state();
+}
+
+function toggle() {
+  if (main.paused || main.ended) play();
+  else main.pause();
+}
+
+clips.forEach(a => a.addEventListener('play', () => clips.forEach(other => { if (other !== a) other.pause(); })));
+for (const e of ['play', 'pause', 'ended', 'seeked']) main.addEventListener(e, state);
+main.addEventListener('timeupdate', paint);
+main.addEventListener('error', showNative);
+btn.onclick = txt.onclick = toggle;
+q('#reset').onclick = () => play(0);
+range.oninput = () => { main.currentTime = Number(range.value); state(); };
+rows.forEach(r => { r.onclick = () => play(Number(r.dataset.time)); });
+document.querySelectorAll('details').forEach(d => {
+  d.ontoggle = () => { if (!d.open) d.querySelectorAll('audio').forEach(a => a.pause()); };
+});
+
+// Rating pills
+document.querySelectorAll('.pills').forEach(group => {
+  group.addEventListener('click', e => {
+    const b = e.target.closest('.pill');
+    if (!b) return;
+    const on = b.getAttribute('aria-pressed') === 'true';
+    group.querySelectorAll('.pill').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', on ? 'false' : 'true');
+  });
+});
+
+q('#copyBtn').onclick = () => {
+  const lines = ['[개그 TTS v2.0.0 청취 결과]'];
+  document.querySelectorAll('.rate-row').forEach(row => {
+    const active = row.querySelector('.pill[aria-pressed="true"]');
+    lines.push('- ' + row.dataset.track + ': ' + (active ? active.dataset.v : '미평가'));
+  });
+  const memo = q('#memo').value.trim();
+  if (memo) lines.push('- 메모: ' + memo);
+  const out = lines.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(out).then(() => { q('#copyStatus').textContent = '복사됨! 대화창에 붙여넣기 하세요.'; });
+  } else {
+    prompt('아래 내용을 복사해 주세요:', out);
+  }
+};
+
+main.hidden = true;
+state();
+</script>
+</body>
+</html>
